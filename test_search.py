@@ -128,20 +128,20 @@ class SpotifyTest(unittest.TestCase):
         self.assertEqual(items, [
             # Hasta ARTISTS (3) de la respuesta; «Id corto» no pasa por links.clean_url.
             {"kind": "artist", "title": "Bomba Estéreo", "artist": "", "album": "", "year": "", "duration": 0,
-             "cover": "https://i.scdn.co/image/a640", "url": "https://open.spotify.com/artist/5n9bMYfz9qss2VOW89EVs2"},
+             "cover": "https://i.scdn.co/image/a640", "url": "https://open.spotify.com/artist/5n9bMYfz9qss2VOW89EVs2", "open": True},
             {"kind": "artist", "title": "Sin foto", "artist": "", "album": "", "year": "", "duration": 0,
-             "cover": "", "url": "https://open.spotify.com/artist/0000000000000000000001"},
+             "cover": "", "url": "https://open.spotify.com/artist/0000000000000000000001", "open": True},
             {"kind": "track", "title": "Somos Dos", "artist": "Bomba Estéreo, Rawayana", "album": "Amanecer", "year": "", "duration": 239,
-             "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/35u3Isd3DuXKAEC7JCC0lB"},
+             "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/35u3Isd3DuXKAEC7JCC0lB", "open": False},
             {"kind": "album", "title": "ASTROPICAL", "artist": "Bomba Estéreo, Rawayana", "album": "ASTROPICAL", "year": "2025", "duration": 0,
-             "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/album/21U3vjlzUXb642LW0Ventl"},
+             "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/album/21U3vjlzUXb642LW0Ventl", "open": True},
             {"kind": "playlist", "title": "This Is Bomba Estéreo", "artist": "Spotify", "album": "", "year": "", "duration": 0,
-             "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67706f", "url": "https://open.spotify.com/playlist/37i9dQZF1DZ06evO2ZpGiQ"},
+             "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67706f", "url": "https://open.spotify.com/playlist/37i9dQZF1DZ06evO2ZpGiQ", "open": True},
             {"kind": "playlist", "title": "Sin dueño ni carátula", "artist": "", "album": "", "year": "", "duration": 0,
-             "cover": "", "url": "https://open.spotify.com/playlist/4FGVW0mImtIxPAUE3nciPL"},
+             "cover": "", "url": "https://open.spotify.com/playlist/4FGVW0mImtIxPAUE3nciPL", "open": True},
             # «Id corto» no pasa por links.clean_url; de las demás llega una sola: hasta PLAYLISTS (4) de la respuesta.
             {"kind": "playlist", "title": "De más 0", "artist": "", "album": "", "year": "", "duration": 0,
-             "cover": "", "url": "https://open.spotify.com/playlist/0000000000000000000000"},
+             "cover": "", "url": "https://open.spotify.com/playlist/0000000000000000000000", "open": True},
         ])
         for x in items:
             self.assertEqual(links.clean_url(x["url"]), x["url"])
@@ -224,7 +224,7 @@ class PreviewTest(unittest.TestCase):
                          {"kind": "album", "title": "ASTROPICAL", "artist": "Bomba Estéreo, Rawayana", "year": "2025", "cover": "https://i.scdn.co/image/640",
                           "url": "https://open.spotify.com/album/21U3vjlzUXb642LW0Ventl", "total": 12})
         self.assertEqual(al["tracks"][0], {"kind": "track", "title": "Canción 1", "artist": "Bomba Estéreo, Rawayana", "album": "ASTROPICAL", "year": "",
-                                           "duration": 200, "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/0000000000000000000001"})
+                                           "duration": 200, "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/0000000000000000000001", "open": False})
         self.assertEqual(len(al["tracks"]), 2)  # la que no trae id no pasa por links.clean_url
         s.preview("https://open.spotify.com/album/21U3vjlzUXb642LW0Ventl")
         self.assertEqual(sp.calls, [("album", "21U3vjlzUXb642LW0Ventl")])  # la segunda sale de la caché
@@ -242,9 +242,9 @@ class PreviewTest(unittest.TestCase):
         self.assertEqual((ar["kind"], ar["title"], ar["cover"], ar["url"], ar["total"]),
                          ("artist", "Bomba Estéreo", "https://i.scdn.co/image/a640", "https://open.spotify.com/artist/5n9bMYfz9qss2VOW89EVs2", 1))
         self.assertEqual(ar["tracks"], [{"kind": "track", "title": "Canción 7", "artist": "Bomba Estéreo, Rawayana", "album": "", "year": "",
-                                         "duration": 200, "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/0000000000000000000007"}])
+                                         "duration": 200, "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/track/0000000000000000000007", "open": False}])
         self.assertEqual(ar["albums"][0], {"kind": "album", "title": "Disco 1", "artist": "Bomba Estéreo", "album": "Disco 1", "year": "2025", "duration": 0,
-                                           "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/album/0000000000000000000001"})
+                                           "cover": "https://i.scdn.co/image/640", "url": "https://open.spotify.com/album/0000000000000000000001", "open": True})
         self.assertEqual([(a["title"], a["year"]) for a in ar["albums"]], [("Disco 1", "2025"), ("Disco 2", "2023")])
         self.assertEqual([a["title"] for a in ar["singles"]], ["Disco 3"])
         gone = Spotify(lists={"artist": {"data": {"artistUnion": {"__typename": "NotFound"}}}})

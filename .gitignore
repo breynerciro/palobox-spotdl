@@ -1,7 +1,5 @@
-# Secretos: el token de spotDL vive solo en el servidor.
+.env
 secrets/
 *.key
-.env
 .claude/
 **/__pycache__/
-/palobox

@@ -224,7 +224,7 @@ for i in range(1, 4):
         code, salud = self.request("GET", "/health")
         self.assertEqual(code, 200)
         self.assertTrue(salud["ok"])
-        self.assertEqual(salud["spotdl"], "4.6.0")
+        self.assertEqual((salud["spotdl"], salud["version"]), ("4.6.0", "spotDL 4.6.0"))
 
         code, job = self.request("POST", "/jobs", {"url": "https://open.spotify.com/intl-es/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x"})
         self.assertEqual(code, 201)

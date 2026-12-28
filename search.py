@@ -112,7 +112,8 @@ def item(kind, title, artist, album, year, duration, art, url):
     if not url or not title:
         return None
     return {"kind": kind, "title": title, "artist": artist, "album": album or "", "year": str(year or ""),
-            "duration": duration or 0, "cover": art, "url": url}
+            "duration": duration or 0, "cover": art, "url": url,
+            "open": bool(LIST.match(url))}  # si la app puede pedir su preview
 
 
 def names(d):

@@ -765,7 +765,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send_json(503, {"ok": False, "error": "spotDL no está instalado."})
             if not self.service.runner.thread.is_alive():
                 return self.send_json(503, {"ok": False, "error": "El trabajador de descargas se detuvo."})
-            return self.send_json(200, {"ok": True, "active": self.service.store.active_count(), **self.service.versions()})
+            return self.send_json(200, {"ok": True, "active": self.service.store.active_count(),
+                                        "version": "spotDL " + self.service.versions()["spotdl"], **self.service.versions()})
         if path == "/jobs":
             who = self.caller()
             if who:

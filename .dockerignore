@@ -1,15 +1,3 @@
-.git
-*.md
-spotdl
-deploy.sh
-codefinish.key
-compose.yml
-.env
-# El binario de un `go build` local: la imagen compila el suyo.
-palobox
-*.txt
-**/__pycache__
-# De android/ solo hace falta la APK firmada y su versión (gradle deja cientos de MB en build/).
-android
-!android/app-release-signed.apk
-!android/app-version
+__pycache__
+*.pyc
+test_*.py

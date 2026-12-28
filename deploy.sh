@@ -17,20 +17,19 @@ else
 fi
 [ -f .env ] && . ./.env
 HOST=${1:-${DEPLOY_HOST:?Uso: ./deploy.sh usuario@servidor (o DEPLOY_HOST en .env)}}
-DIR=/srv/apps/palobox
+DIR=/srv/apps/palobox-spotdl
 DATA=${DATA_PATH:-/srv/palobox}
 # Una sola conexión SSH para todo: la contraseña se pide una vez.
-SSH="ssh -o ControlMaster=auto -o ControlPath=/tmp/palobox-deploy-%C -o ControlPersist=60"
+SSH="ssh -o ControlMaster=auto -o ControlPath=/tmp/palobox-spotdl-deploy-%C -o ControlPersist=60"
 
 # --pull: trae la última versión de la imagen base (parches de seguridad); los tests y el healthcheck frenan una rotura.
-docker build --pull -t palobox .
-docker build --pull -t palobox-spotdl spotdl
+docker build --pull -t palobox-spotdl .
 # Solo se envían las imágenes que cambiaron. El ID cambia en cada build aunque el contenido sea igual
 # (lleva la fecha de creación), así que se comparan configuración y capas. Sin gzip: las capas ya van
 # comprimidas (medido: 1:1) y por el Wi-Fi del servidor cada byte cuenta.
 SIG='{{json .Config}}{{.RootFS.Layers}}'
-send=() # se envía solo :latest: `docker save palobox` a secas manda todas las etiquetas, también palobox:e2e (la imagen de prueba)
-for img in palobox palobox-spotdl; do
+send=()
+for img in palobox-spotdl; do
   [ "$(docker image inspect -f "$SIG" $img)" = "$($SSH "$HOST" "docker image inspect -f '$SIG' $img 2>/dev/null" || true)" ] || send+=("$img")
 done
 if [ ${#send[@]} -gt 0 ]; then
@@ -40,16 +39,12 @@ else
   echo "deploy: las imágenes del servidor ya están al día"
 fi
 $SSH "$HOST" "mkdir -p $DIR && cat > $DIR/compose.yml" < compose.yml
-# compose lee ADMIN, DATA_PATH y TZ del .env que tenga al lado.
+# compose lee DATA_PATH y TZ del .env que tenga al lado.
 # 600: lleva secretos. umask para cuando se crea, chmod para el que ya estaba.
 if [ -f .env ]; then $SSH "$HOST" "umask 077 && cat > $DIR/.env && chmod 600 $DIR/.env" < .env; fi
-# Token app↔spotDL: se genera una sola vez en el servidor y nunca sale de ahí.
-# También las carpetas que monta spotDL: si faltan, Docker las crearía como root.
-$SSH "$HOST" "set -e; cd $DIR && mkdir -p secrets && chmod 700 secrets
-  [ -s secrets/spotdl.token ] || (umask 022; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \\n' > secrets/spotdl.token)
-  [ -e secrets/gemini.key ] || (umask 022; : > secrets/gemini.key) # compose exige el archivo; vacío = sin Gemini
-  [ -e secrets/push.json ] || (umask 022; : > secrets/push.json) # vacío = la app de Android no se despierta sola
-  mkdir -p $DATA/media/musica $DATA/.palobox/spotdl"
+# Va después de PaloBox, que crea la red y el token. La carpeta de estado: si falta, Docker la crearía como root.
+$SSH "$HOST" "cd $DIR && docker network inspect palobox_importar >/dev/null && [ -s '${PALOBOX_TOKEN:-../palobox/secrets/imports.token}' ] && mkdir -p $DATA/.palobox/spotdl" ||
+  { echo "deploy: falta la red o el token de PaloBox; despliega PaloBox primero" >&2; exit 1; }
 # --wait espera al healthcheck de compose.yml; el límite evita quedarse colgado si la app se reinicia en bucle.
 $SSH "$HOST" "echo '$v sin verificar' > $DIR/VERSION" # si lo que sigue falla, ya corre lo nuevo sin pasar el chequeo
 if ! $SSH "$HOST" "cd $DIR && docker compose up -d --remove-orphans --wait --wait-timeout 180"; then
