@@ -1,6 +1,6 @@
 # palobox-spotdl
 
-Servicio opcional de descargas de música para [PaloBox](https://github.com/breynerciro/palobox), que lo usa como su
+Servicio de descargas de música para [PaloBox](https://github.com/breynerciro/palobox), que lo usa como su
 módulo de importar.
 
 Servicio propio (no la imagen oficial de spotDL) que recibe enlaces de Spotify o de YouTube,
