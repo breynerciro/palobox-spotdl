@@ -338,6 +338,14 @@ class CacheTest(unittest.TestCase):
         self.assertEqual(spotdl_fast.pick_official(vistos, "La Típica (2.018)", ["Alcolirykoz"], 162), url + "oficial")
         self.assertEqual(spotdl_fast.pick_official(vistos, "Tú", ["Carín León"], 247), None)
         self.assertEqual(spotdl_fast.pick_official(None, "x", ["y"], 1), None)
+        # El canal de Mecano tiene la versión en francés con la duración más parecida: gana la que no es otra versión.
+        luna = [
+            {"id": "fr", "title": "Mecano - Hijo de la Luna (Versión Français) (Video oficial)", "channel": "Mecano", "channel_is_verified": True, "duration": 261},
+            {"id": "es", "title": "Mecano - Hijo de la Luna (Videoclip)", "channel": "Mecano", "channel_is_verified": True, "duration": 268},
+        ]
+        self.assertEqual(spotdl_fast.pick_official(luna, "Hijo de la Luna", ["Mecano"], 261), url + "es")
+        self.assertEqual(spotdl_fast.pick_official(luna[:1], "Hijo de la Luna", ["Mecano"], 261), url + "fr")  # si no hay más, esa
+        self.assertEqual(spotdl_fast.pick_official(luna, "Hijo de la Luna - Versión Français", ["Mecano"], 261), url + "fr")
 
         class Song:
             pass

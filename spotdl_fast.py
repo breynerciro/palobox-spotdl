@@ -391,6 +391,17 @@ def only_music(fn, error, is_music, known=None):
     return wrap
 
 
+# Palabras (ya pasadas por norm) que anuncian otra versión de la misma canción: otro idioma, en vivo, remezcla…
+OTHER_VERSION = {
+    "francais", "frances", "french", "italiano", "italian", "ingles", "english", "portugues", "live", "vivo",
+    "directo", "remix", "acustico", "acustica", "acoustic", "karaoke", "instrumental", "demo", "cover",
+}
+
+
+def words(text):
+    return {norm(w) for w in re.split(r"\W+", text or "")}
+
+
 def pick_official(entries, name, artists, duration):
     """De los resultados de una búsqueda en YouTube, el video oficial de la canción: canal verificado del
     propio artista (el nombre de uno está en el del canal, o al revés) y el título nombra la canción. Entre
@@ -406,8 +417,10 @@ def pick_official(entries, name, artists, duration):
             continue
         if not any(a in channel or channel in a for a in who) or base not in norm(e.get("title")):
             continue
-        good.append((abs((e.get("duration") or 0) - (duration or 0)), e["id"]))
-    return f"https://www.youtube.com/watch?v={min(good)[1]}" if good else None
+        # Otra versión que la canción no pide («Hijo de la Luna (Versión Français)») va después de las demás.
+        other = bool(OTHER_VERSION & words(e.get("title")) - words(name))
+        good.append((other, abs((e.get("duration") or 0) - (duration or 0)), e["id"]))
+    return f"https://www.youtube.com/watch?v={min(good)[2]}" if good else None
 
 
 def second_chance(search, find):
